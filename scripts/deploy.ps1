@@ -1,3 +1,5 @@
+param([string] $RolloutTimeout = '15m')
+
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
@@ -21,7 +23,7 @@ try {
 
     kubectl apply -k prometheus
     foreach ($deployment in 'mysql','backend','frontend','prometheus','grafana','kube-state-metrics') {
-        kubectl -n food-ordering rollout status "deployment/$deployment" --timeout=15m
+        kubectl -n food-ordering rollout status "deployment/$deployment" "--timeout=$RolloutTimeout"
     }
 }
 finally {
