@@ -21,27 +21,25 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Resolve frontend lockfile
-        working-directory: frontend
-        run: |
-          if [[ ! -f package-lock.json ]]; then
-            npm install --package-lock-only --no-audit --no-fund
-          fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: frontend-lockfile
-          path: frontend/package-lock.json
       - name: Build application images
         run: |
-          docker build -t docker.io/abhaypratapsingh07/ssed-set-b-backend:1.0.0 backend &
+          docker build --provenance=false -t docker.io/abhaypratapsingh07/ssed-set-b-backend:1.0.0 backend &
           backend_build=$!
-          docker build -t docker.io/abhaypratapsingh07/ssed-set-b-frontend:1.0.0 frontend &
+          docker build --provenance=false -t docker.io/abhaypratapsingh07/ssed-set-b-frontend:1.0.0 frontend &
           frontend_build=$!
           wait "$backend_build"
           wait "$frontend_build"
+      - name: Package built images for registry publication
+        run: |
+          mkdir -p image-bundle
+          docker save docker.io/abhaypratapsingh07/ssed-set-b-backend:1.0.0 | gzip -1 > image-bundle/backend.tar.gz
+          docker save docker.io/abhaypratapsingh07/ssed-set-b-frontend:1.0.0 | gzip -1 > image-bundle/frontend.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: application-images
+          path: image-bundle/
+          retention-days: 1
+          compression-level: 0
       - uses: helm/kind-action@v1
         with:
           cluster_name: ssed-food
