@@ -20,7 +20,9 @@ try {
     }
 
     kubectl apply -k prometheus
-    kubectl -n food-ordering rollout status deployment --timeout=15m
+    foreach ($deployment in 'mysql','backend','frontend','prometheus','grafana','kube-state-metrics') {
+        kubectl -n food-ordering rollout status "deployment/$deployment" --timeout=15m
+    }
 }
 finally {
     Pop-Location
