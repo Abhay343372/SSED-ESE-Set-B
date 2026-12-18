@@ -86,6 +86,15 @@ kubectl -n food-ordering set env deployment/backend FOOD_MONITORING_DEMO_ENABLED
 kubectl -n food-ordering rollout status deployment/backend
 ```
 
+## Verification evidence
+
+The app and monitoring stack were deployed together on an isolated Kind cluster. The frontend returned the menu and accepted a demo order, Actuator reported UP, the MySQL PVC bound, and the backend and kube-state-metrics Prometheus targets were UP. The controlled workload drove p95 above one second and Grafana reported the rule as Firing. [Passing verification run](https://github.com/Abhay343372/SSED-ESE-Set-B/actions/runs/50265490578).
+
+- [Container registry digests](evidence/registry.txt), [Kubernetes output](evidence/cluster.txt), [application screenshot](evidence/application.png), [menu response](evidence/menu.json), and [order response](evidence/order.json)
+- [Micrometer histogram excerpt](evidence/micrometer.txt), [Prometheus targets](evidence/prometheus-targets.png), and [target API output](evidence/targets.json)
+- [Request rate](evidence/request-rate.png), [p95 latency](evidence/p95-latency.png), and [5xx response rate](evidence/server-error-rate.png)
+- [Grafana dashboard](evidence/grafana-dashboard.png), [alert rule screenshot](evidence/grafana-alert.png), and [firing state API output](evidence/alert-state.json)
+
 ## Submission
 
 Use the [fork](https://github.com/Abhay343372/SSED-ESE-Set-B) and the pull request to the upstream `master` branch. The PR description includes the student name, university roll number, deployment details, application URL, and completed Q1 and Q2 work. The local application URL requires the port-forward above.
