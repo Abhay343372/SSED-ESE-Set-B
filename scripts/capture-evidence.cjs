@@ -31,7 +31,8 @@ async function captureEvidence() {
         await page.screenshot({ path: 'evidence/application.png' });
 
         await page.goto(prometheus + '/targets');
-        await page.getByText(/^UP$/i).first().waitFor();
+        await page.getByText('food-ordering-spring').filter({ visible: true }).first().waitFor();
+        await page.getByText('kube-state-metrics').filter({ visible: true }).first().waitFor();
         await page.screenshot({ path: 'evidence/prometheus-targets.png' });
 
         const filenames = ['request-rate', 'p95-latency', 'server-error-rate'];
@@ -57,7 +58,7 @@ async function captureEvidence() {
         await page.goto(grafana + '/alerting/grafana/food-p95-over-one-second/view');
         await page.getByText(alertTitle, { exact: true }).first().waitFor();
         await page.waitForFunction(() => {
-            const main = document.querySelector('main');
+            const main = document.querySelector('main, [role=main]') || document.body;
             return main && /\b(Alerting|Firing)\b/.test(main.innerText) && !main.innerText.includes('Loading ...');
         });
         await page.screenshot({ path: 'evidence/grafana-alert.png' });
