@@ -50,7 +50,9 @@ jobs:
         shell: pwsh
         run: ./scripts/deploy.ps1 -RolloutTimeout 3m
       - name: Exercise application and capture evidence
-        run: bash scripts/verify-deployment.sh
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ssed-browser" --no-audit --no-fund playwright-core
+          NODE_PATH="$RUNNER_TEMP/ssed-browser/node_modules" bash scripts/verify-deployment.sh
       - name: Capture cluster diagnostics on failure
         if: failure()
         run: |

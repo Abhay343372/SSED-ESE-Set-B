@@ -100,20 +100,6 @@ jq -e '(.data.result[0].value[1] | tonumber) > 1' evidence/p95-latency.json >/de
 jq -e '(.data.result[0].value[1] | tonumber) > 0' evidence/server-error-rate.json >/dev/null
 jq -e '(.data.result[0].value[1] | tonumber) == 1' evidence/backend-readiness.json >/dev/null
 
-chrome=$(command -v google-chrome || command -v chromium)
-capture() {
-    "$chrome" --headless --no-sandbox --disable-dev-shm-usage --no-first-run \
-        --window-size=1440,1000 --timeout=7000 \
-        "--screenshot=$PWD/evidence/$2.png" "$1" >/tmp/ssed-chrome.log 2>&1
-    test -s "evidence/$2.png"
-}
-capture "$app" application
-capture "$prom/targets" prometheus-targets
-for i in 0 1 2; do
-    encoded=$(printf '%s' "${queries[$i]}" | jq -sRr @uri)
-    capture "$prom/query?g0.expr=$encoded&g0.tab=1&g0.range_input=15m" "${names[$i]}"
-done
-capture "$grafana/d/food-ordering-performance?from=now-10m&to=now&kiosk" grafana-dashboard
-capture "$grafana/alerting/grafana/food-p95-over-one-second/view" grafana-alert
-
+CHROME_PATH=$(command -v google-chrome || command -v chromium) \
+    GRAFANA_TEST_PASSWORD="$grafana_password" node scripts/capture-evidence.cjs
 wait "$traffic_pid"
