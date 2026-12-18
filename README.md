@@ -9,7 +9,7 @@ The manifests reference these two Docker Hub repositories.
 - [Angular frontend](https://hub.docker.com/r/abhaypratapsingh07/ssed-set-b-frontend/tags) — `docker.io/abhaypratapsingh07/ssed-set-b-frontend:1.0.0`
 - [Spring Boot backend](https://hub.docker.com/r/abhaypratapsingh07/ssed-set-b-backend/tags) — `docker.io/abhaypratapsingh07/ssed-set-b-backend:1.0.0`
 
-From the repository root, rebuild and publish the images with Docker if needed. Replace the owner and update the two Deployment image references when publishing from another account.
+From PowerShell 7 at the repository root, rebuild and publish the images with Docker if needed. Replace the owner and update the two Deployment image references when publishing from another account.
 
 ```powershell
 docker build -t abhaypratapsingh07/ssed-set-b-frontend:1.0.0 ./frontend
@@ -72,7 +72,7 @@ Run the following in the [Prometheus query UI](http://127.0.0.1:9090/query) afte
 | HTTP 5xx response rate | `sum(rate(http_server_requests_seconds_count{job="food-ordering-spring",status=~"5.."}[5m])) or 0 * sum(rate(http_server_requests_seconds_count{job="food-ordering-spring"}[5m]))` | Average 5xx responses per second. Uses zero when there is request traffic and no 5xx time series. |
 | Ready backend pods | `sum(kube_pod_status_ready{job="kube-state-metrics",namespace="food-ordering",pod=~"backend-.*",condition="true"})` | Number of Ready backend Pods reported by kube-state-metrics. |
 
-The [latency rule](prometheus/grafana/alerts.yaml) evaluates every 15 seconds and fires after the estimated application p95 stays above 1 second for 2 minutes. It counts only application and controlled-test endpoints and requires at least five requests in the five-minute window. Idle traffic yields zero for this rule. Check the scrape target for availability separately.
+The [latency rule](prometheus/grafana/alerts.yaml) evaluates every 30 seconds and fires after the estimated application p95 stays above 1 second for 2 minutes. It counts only application and controlled-test endpoints and requires at least five requests in the five-minute window. Idle traffic yields zero for this rule. Check the scrape target for availability separately.
 
 To demonstrate the rule, enable the local test endpoints and restart the backend port-forward after the deployment rolls out. The demo uses a deliberate 1.6-second response and a deliberate 503. Keep the traffic running while you capture the dashboard and alert.
 

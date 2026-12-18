@@ -46,13 +46,6 @@ jobs:
       - name: Load application images into Kind
         run: |
           kind load docker-image --name ssed-food docker.io/abhaypratapsingh07/ssed-set-b-backend:1.0.0 docker.io/abhaypratapsingh07/ssed-set-b-frontend:1.0.0
-      - name: Preload database and monitoring images
-        run: |
-          images=(mysql:8.4 prom/prometheus:v3.5.0 grafana/grafana:12.1.1 registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.17.0)
-          pids=()
-          for image in "${images[@]}"; do docker pull "$image" & pids+=("$!"); done
-          for pid in "${pids[@]}"; do wait "$pid"; done
-          kind load docker-image --name ssed-food "${images[@]}"
       - name: Deploy application and monitoring
         shell: pwsh
         run: ./scripts/deploy.ps1 -RolloutTimeout 3m
